@@ -1,0 +1,4 @@
+[submodule "VSMechatronics"]
+	path = VSMechatronics
+	url = https://github.com/gioCanelita/VSMechatronics.git
+	branch = master
