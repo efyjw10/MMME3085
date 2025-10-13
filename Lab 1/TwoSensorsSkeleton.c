@@ -9,6 +9,7 @@ double NISTmilliVoltsToDegCKtype(double tcEMFmV);  // returns temp in degC assum
 
 // My functions
 double ADCToVoltage(int ADC, int VRef); // Returns the voltage supplied by sensor.
+double KelvinToCelsius(double Kelvin);    // Converts temperature in kelvin to celsius
 
 int main()
 {
@@ -18,23 +19,33 @@ int main()
 
     // Define Thermistor constants
 
+    double T0 = 298.15;
+    int R0 = 10;
+    int B = 3975;
+
     // User input for pins A0 and A1
-    float PinA0Count;
-    float PinA1Count;
+    int PinA0Count;
+    int PinA1Count;
     
-    scanf("Please input a voltage for Pin A0: ", &PinA0Count);
-    scanf("Please input a voltage for Pin A1: ", &PinA1Count);
+    printf("Please input a value for Pin A0: ");
+    scanf("%d", &PinA0Count);
+    printf("Please input a value for Pin A1: ");
+    scanf("%d", &PinA1Count);
 
     // Calculate thermistor temperature in degrees C ( Part b, i,ii,iii & v)
 
-    float PinA1Voltage = ADCToVoltage(PinA1Count, VRef); // Convert PinInputA1 to Voltage
+    double PinA1Voltage = ADCToVoltage(PinA1Count, VRef);                        // Convert PinA1Count to Voltage
 
-    float ThermistorResistance = ((10 * 3.3) / PinA1Voltage) - 10;
+    double ThermistorResistance = ((10 * 3.3) / PinA1Voltage) - 10;              // Convert Voltage to Resistance
+
+    double lnR_R0 = log(ThermistorResistance / (double)R0);                              // Convert Resistance to temperature
+    double ThermistorTemperatureK = 1 / ( (1 / T0) + (lnR_R0 / (double)B));              // Convert Resistance to temperature ctd
+    double ThermistorTemperatureC = KelvinToCelsius(ThermistorTemperatureK);     // Convert temperature in K to C
 
     // Calculate thermocouple temperature in degrees C ( Part c, i - iv)
 
     // Output results
-    printf("Thermistor temperature (deg C): %f \n", 5.5);
+    printf("Thermistor temperature (deg C): %f \n", ThermistorTemperatureC);
     printf("Thermocouple temperature with CJC (deg C): %f \n", 5.5);
 
     return 0;
@@ -48,11 +59,13 @@ double ADCToVoltage(int ADC, int VRef)
     return result / 1024;
 }
 
+
 /* Write a function to convert degrees K to degrees C  (Part b, (iv))
 Call it from the main() function above */
 double KelvinToCelsius(double Kelvin)
 {
-    return Kelvin - 273.15;
+    double Celsius = Kelvin - 273.15;
+    return Celsius;
 }
 
 /* returns EMF in millivolts */
@@ -96,6 +109,7 @@ double NISTdegCtoMilliVoltsKtype(double tempDegC)
             0.971511471520E-22,
             -0.121047212750E-25
         };
+
         const double a0 =  0.118597600000E+00;
         const double a1 = -0.118343200000E-03;
         const double a2 =  0.126968600000E+03;
